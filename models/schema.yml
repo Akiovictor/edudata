@@ -1,0 +1,47 @@
+version: 2
+models:
+  - name: stg_turmas
+    columns:
+      - name: id_turma
+        tests: [not_null, unique]
+      - name: serie
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3]
+              quote: false
+  - name: stg_disciplinas
+    columns:
+      - name: id_disciplina
+        tests: [not_null, unique]
+  - name: stg_notas
+    columns:
+      - name: chave_nota
+        tests: [not_null, unique]
+      - name: id_aluno
+        tests: [not_null]
+      - name: id_turma
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_turmas')
+              field: id_turma
+      - name: id_disciplina
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_disciplinas')
+              field: id_disciplina
+      - name: trimestre
+        tests:
+          - accepted_values:
+              values: [1, 2, 3]
+              quote: false
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['VALIDO', 'NAO_AVALIADO']
+  - name: indicadores
+    columns:
+      - name: chave_indicador
+        tests: [not_null, unique]

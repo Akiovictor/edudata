@@ -1,0 +1,8 @@
+edudata:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/edudata.duckdb
+      schema: main
+      threads: 1

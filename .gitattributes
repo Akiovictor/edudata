@@ -1,0 +1,15 @@
+* text=auto
+
+*.py text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+data/raw/** -text
+data/bronze/** -text
+
+*.parquet binary
+*.duckdb binary
+*.png binary
+*.jpg binary

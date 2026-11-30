@@ -1,0 +1,67 @@
+[
+  {
+    "id_turma": "T11",
+    "serie": "1",
+    "oferta": "Regular - Ciências Humanas"
+  },
+  {
+    "id_turma": "T12",
+    "serie": "1",
+    "oferta": "Regular - Ciências da Natureza"
+  },
+  {
+    "id_turma": "T13",
+    "serie": "1",
+    "oferta": "Administração"
+  },
+  {
+    "id_turma": "T14",
+    "serie": "1",
+    "oferta": "Desenvolvimento de Sistemas"
+  },
+  {
+    "id_turma": "T15",
+    "serie": "1",
+    "oferta": "Inteligência Artificial e Dados"
+  },
+  {
+    "id_turma": "T21",
+    "serie": "2",
+    "oferta": "Regular - Ciências Humanas"
+  },
+  {
+    "id_turma": "T22",
+    "serie": "2",
+    "oferta": "Regular - Ciências da Natureza"
+  },
+  {
+    "id_turma": "T23",
+    "serie": "2",
+    "oferta": "Administração"
+  },
+  {
+    "id_turma": "T24",
+    "serie": "2",
+    "oferta": "Desenvolvimento de Sistemas"
+  },
+  {
+    "id_turma": "T31",
+    "serie": "3",
+    "oferta": "Regular - Ciências Humanas"
+  },
+  {
+    "id_turma": "T32",
+    "serie": "3",
+    "oferta": "Regular - Ciências da Natureza"
+  },
+  {
+    "id_turma": "T33",
+    "serie": "3",
+    "oferta": "Administração"
+  },
+  {
+    "id_turma": "T34",
+    "serie": "3",
+    "oferta": "Desenvolvimento de Sistemas"
+  }
+]

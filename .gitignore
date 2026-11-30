@@ -1,0 +1,35 @@
+
+# Ambiente virtual Python
+.venv/
+venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Arquivos gerados pelo dbt
+target/
+logs/
+dbt_packages/
+.user.yml
+
+# Banco de dados local
+data/*.duckdb*
+*.duckdb
+*.duckdb.wal
+
+# Configuracoes locais e credenciais
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Arquivos temporarios
+*.tmp
+*.bak
