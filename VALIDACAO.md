@@ -1,10 +1,10 @@
 # EduData 2.0 — Validação Técnica, Reprodutibilidade e Auditoria Estatística
 
-**Autor:** Victor Akio Yanaguisawa  
-**Instituição:** Universidade Federal de Mato Grosso do Sul — UFMS  
-**Curso:** Residência em Engenharia de Software Inteligente  
-**Disciplina:** Gestão e Governança de Dados  
-**Projeto:** EduData 2.0  
+**Autor:** Victor Akio Yanaguisawa
+**Instituição:** Universidade Federal de Mato Grosso do Sul — UFMS
+**Curso:** Residência em Engenharia de Software Inteligente
+**Disciplina:** Gestão e Governança de Dados
+**Projeto:** EduData 2.0 — novo trabalho acadêmico individual\
 **Repositório:** https://github.com/Akiovictor/edudata
 
 ---
@@ -22,6 +22,15 @@ A validação foi organizada em cinco dimensões:
 - Funcionamento dos recursos analíticos e gerenciais.
 
 O objetivo é demonstrar que o projeto pode ser reproduzido por terceiros a partir do repositório GitHub, sem necessidade de alterações manuais nos códigos ou arquivos de configuração, considerando um ambiente computacional compatível.
+
+### 1.1. Escopo temporal das evidências
+
+Este documento distingue duas etapas de validação:
+
+- **Versão publicada anterior:** commit inicial `302d78c` e atualização `2b647a4`. O pipeline com oito modelos e 19 testes foi reproduzido em clone independente; a auditoria automatizada foi confirmada após a atualização do clone.
+- **Versão revisada em 30/11/2026:** nove modelos e 25 testes, com documentação ampliada e ajustes no dashboard. Validada no projeto original; publicação e nova reconstrução em clone independente ainda pendentes na data deste registro.
+
+As seções 3 a 8 preservam as evidências históricas da versão anterior, salvo quando indicado expressamente. A seção 10 registra a execução da versão revisada.
 
 ## 2. Ambiente computacional
 
@@ -563,7 +572,7 @@ A aplicação foi inicializada com sucesso no ambiente clonado, utilizando:
 
 A validação visual confirmou a abertura da interface, a apresentação dos indicadores iniciais, a disponibilização dos filtros e a geração dos gráficos da página inicial.
 
-As oito áreas foram desenvolvidas e inspecionadas durante o desenvolvimento original. A revisão funcional individual de todas as páginas no ambiente clonado constitui uma verificação complementar.
+As oito áreas foram desenvolvidas e inspecionadas durante o desenvolvimento original. Posteriormente, as oito páginas também foram inspecionadas visualmente no clone atualizado no commit `2b647a4`, sem erros visíveis nas capturas apresentadas. Essa inspeção não equivale a um teste exaustivo de todos os filtros e exportações.
 
 ## 9. Limitações técnicas e metodológicas
 
@@ -642,15 +651,146 @@ Esses resultados não eliminam a necessidade de avaliar:
 
 A auditoria numérica demonstra equivalência computacional, mas não substitui a validação científica de uma aplicação empírica.
 
-## 10. Síntese das evidências
+## 10. Validação da versão revisada — 30/11/2026
+
+### 10.1. Alterações e motivação
+
+A revisão foi orientada pelos requisitos da atividade individual de Gestão e Governança de Dados. Foram ampliados os comentários dos oito modelos originais, a documentação dos modelos no `schema.yml` e a descrição das decisões técnicas. A consulta gerencial continua selecionando e ordenando métricas prontas da Gold, sem recalculá-las.
+
+Foi acrescentado o modelo `models/gold/qualidade_anual.sql`, com grão de uma linha por ano, dependente do modelo `qualidade`. Os totalizadores de registros recebidos, válidos, não avaliados e em quarentena passaram a ser calculados no dbt e consultados diretamente pelo `app_v2.py`. Essa mudança centraliza as regras de agregação na camada de consumo.
+
+O dashboard também passou a usar uma escala contínua Viridis na matriz de p-valores Games-Howell. As classificações estatísticas continuam sendo recuperadas das tabelas persistidas. A linha de referência pedagógica no boxplot permanece um elemento visual, não um recálculo da métrica gerencial.
+
+### 10.2. Construção dos modelos e testes
+
+Comando executado no projeto original: `dbt build`.
+
+| Indicador | Resultado |
+|---|---:|
+| Fontes | 3 |
+| Modelos Silver | 5 |
+| Modelos Gold | 4 |
+| Modelos construídos | 9 |
+| Testes not_null | 12 |
+| Testes unique | 5 |
+| Testes accepted_values | 3 |
+| Testes relationships | 2 |
+| Testes genéricos | 22 |
+| Testes SQL personalizados | 3 |
+| Testes aprovados | 25 |
+| Operações aprovadas | 34 |
+| Erros e etapas ignoradas | 0 |
+
+Resultado registrado no terminal:
+
+```text
+Finished running 9 table models, 25 data tests in 0 hours 0 minutes and 3.05 seconds (3.05s).
+Completed successfully
+Done. PASS=34 WARN=0 ERROR=0 SKIP=0 TOTAL=34
+```
+
+O tempo de 3,05 segundos refere-se à execução informada pelo dbt, não ao tempo total de inicialização. O aviso de descontinuação do dbt 1.9.11 permanece, apesar de `WARN=0` no resumo das operações.
+
+Os seis novos testes aprovados foram:
+
+- `unique_qualidade_anual_ano`;
+- `not_null_qualidade_anual_total`;
+- `not_null_qualidade_anual_validos`;
+- `not_null_qualidade_anual_ausentes`;
+- `not_null_qualidade_anual_quarentena`;
+- `conciliacao_qualidade_anual`.
+
+O teste personalizado verifica a igualdade entre o total e a soma das três categorias, além da ausência de contagens negativas ou nulas. A conciliação com os registros brutos continua sendo verificada pelo teste `conciliacao` já existente. A consistência interna não é, isoladamente, uma validação independente de cada totalizador.
+
+### 10.3. Indicadores anuais de qualidade
+
+Valores observados na página de qualidade do dashboard atualizado:
+
+| Classificação | Registros |
+|---|---:|
+| Total recebido | 6.558 |
+| Válidos | 6.465 |
+| Não avaliados | 69 |
+| Quarentena | 24 |
+
+Conciliação: 6.465 + 69 + 24 = 6.558.
+
+O modelo agrega por ano, incluindo eventual grupo de ano nulo. A interface seleciona anos presentes nos indicadores acadêmicos; registros com ano inválido ou nulo podem exigir uma visualização adicional em futuras aplicações. Os totais apresentados referem-se ao cenário sintético de 2026.
+
+### 10.4. Resposta gerencial revalidada
+
+Comando: `python -m src.resposta`.
+
+O primeiro resultado permaneceu Física, terceira série, oferta Regular — Ciências Humanas, primeiro trimestre, com 24 avaliados, média 5,758333 e percentual abaixo da referência de 70,833333% (17 de 24 estudantes). A consulta continua operando sobre `main.indicadores`.
+
+### 10.5. Regeneração e auditoria estatística
+
+Comando: `python -m src.estatistica`.
+
+```text
+gold_welch 63
+gold_games_howell 462
+gold_friedman 91
+```
+
+Em seguida, foi executado `python -m src.validar_estatistica`, com tolerância relativa de 1e-9, absoluta de 1e-12 e nível de significância de 0,05.
+
+| Procedimento | Aprovadas | Reprovadas |
+|---|---:|---:|
+| Welch | 63 | 0 |
+| Games-Howell | 462 | 0 |
+| Friedman e W de Kendall | 91 | 0 |
+| Holm — Welch | 63 | 0 |
+| Holm — Friedman | 91 | 0 |
+| **Total** | **770** | **0** |
+
+| Grandeza | Maior erro absoluto registrado |
+|---|---:|
+| Welch — F | 4.4408920985006262e-16 |
+| Welch — p | 2.3592239273284576e-16 |
+| Games-Howell — diferença de médias | 0 |
+| Games-Howell — p | 3.3306690738754696e-16 |
+| Games-Howell — IC inferior | 1.1324274851176597e-14 |
+| Games-Howell — IC superior | 1.1324274851176597e-14 |
+| Friedman — qui-quadrado | 6.1284310959308641e-14 |
+| Friedman — p | 2.9087843245179101e-14 |
+| W de Kendall | 1.3322676295501878e-15 |
+| Holm — Welch | 0 |
+| Holm — Friedman | 0 |
+
+```text
+Total de verificacoes: 770
+Total aprovado: 770
+Total reprovado: 0
+Taxa de aprovacao: 100.00%
+Cobertura esperada: APROVADA
+
+AUDITORIA APROVADA
+```
+
+A auditoria confirma a equivalência numérica nos casos avaliados. Não constitui comprovação de validade científica, causalidade ou representatividade dos dados sintéticos.
+
+### 10.6. Dashboard e linhagem
+
+O comando `python -m streamlit run app_v2.py` foi executado no projeto original. As páginas alteradas (Qualidade dos dados e Games-Howell) foram inspecionadas visualmente após a revisão, confirmando os quatro totalizadores anuais e a matriz Viridis, além da presença dos gráficos e tabelas correspondentes. Não foi realizada nova inspeção exaustiva das oito páginas nesta etapa.
+
+O comando `dbt docs generate` reconheceu nove modelos, 25 testes e três fontes e gerou `target/catalog.json`. A DAG foi aberta por `dbt docs serve` e conferida visualmente, incluindo a dependência `notas_classificadas → qualidade → qualidade_anual` e o teste de conciliação anual. As tabelas estatísticas e o dashboard são externos à DAG do dbt.
+
+### 10.7. Validações ainda pendentes
+
+A versão revisada foi testada no projeto original, utilizando a Bronze já existente. Não se repetiu a ingestão nesta etapa, pois suas fontes e seu código não foram alterados. O histórico Delta de três versões foi validado anteriormente no clone.
+
+Após a publicação, deverá ser feita uma nova reconstrução em clone independente com `python -m src.pipeline` e `dbt build --profiles-dir .`, seguida da consulta gerencial, regeneração e auditoria estatística, Time Travel e verificação do dashboard. O resultado dessa etapa deverá ser registrado com o identificador do commit efetivamente validado.
+
+## 11. Síntese das evidências
 
 | Dimensão | Evidência obtida |
 |---|---|
-| Reprodutibilidade | Execução em clone limpo sem alterações manuais |
+| Reprodutibilidade | Clone anterior aprovado sem alterações manuais; nova revisão ainda pendente de reprodução |
 | Engenharia de dados | Reconstrução das camadas Bronze, Silver e Gold |
-| Qualidade dos dados | 19 testes automatizados aprovados |
-| Transformações | 8 modelos dbt construídos |
-| Execução do dbt | 27 operações aprovadas e nenhum erro |
+| Qualidade dos dados | 19 testes aprovados no clone anterior; 25 na revisão local |
+| Transformações | 8 modelos no clone anterior; 9 na revisão local |
+| Execução do dbt | 27 operações no clone anterior; 34 na revisão local, sem erros |
 | Versionamento | 3 versões Delta Lake |
 | Rastreabilidade | DAG e documentação geradas |
 | Time Travel | Consultas às versões históricas reproduzidas |
@@ -658,16 +798,16 @@ A auditoria numérica demonstra equivalência computacional, mas não substitui 
 | Correção de Holm | 154 verificações adicionais aprovadas |
 | Auditoria numérica consolidada | 770 verificações aprovadas |
 | Consulta gerencial | Resultado principal reproduzido |
-| Dashboard | Inicialização e página inicial validadas no clone |
+| Dashboard | Oito páginas inspecionadas no clone anterior; duas páginas alteradas revalidadas no original |
 | Controle de versão | Repositório público no GitHub |
 
-## 11. Conclusão
+## 12. Conclusão
 
 Os procedimentos de validação realizados demonstraram que o EduData 2.0 possui capacidade de reconstrução, rastreabilidade e execução em ambiente computacional independente.
 
 A execução do pipeline Python e do dbt em clone limpo permitiu reconstruir as camadas Bronze, Silver e Gold sem necessidade de ajustes manuais nos códigos ou arquivos de configuração.
 
-Foram construídos oito modelos e aprovados 19 testes automatizados de qualidade, totalizando 27 operações bem-sucedidas no dbt.
+Na versão anterior foram construídos oito modelos e aprovados 19 testes, totalizando 27 operações bem-sucedidas no clone. Na revisão local de 30/11/2026 foram construídos nove modelos e aprovados 25 testes, totalizando 34 operações. A reprodução independente desta revisão ainda deverá ser registrada após sua publicação.
 
 O histórico Delta Lake foi consultado antes e após a reconstrução do pipeline, demonstrando a capacidade de recuperação de estados históricos dos dados.
 

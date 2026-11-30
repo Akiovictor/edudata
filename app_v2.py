@@ -101,7 +101,30 @@ try:
                 grupos=[g for g in ORDEM if g in set(df.grupo_a)|set(df.grupo_b)]
                 mat=pd.DataFrame(float('nan'),index=grupos,columns=grupos)
                 for r in df.itertuples(): mat.loc[r.grupo_a,r.grupo_b]=mat.loc[r.grupo_b,r.grupo_a]=r.p_games_howell
-                fig=go.Figure(go.Heatmap(z=mat.values,x=grupos,y=grupos,zmin=0,zmax=1,colorscale=[[0,'#0d9488'],[.04999,'#0d9488'],[.05,'#e2e8f0'],[1,'#e2e8f0']],colorbar=dict(title='p GH'),text=mat.round(4).fillna('').astype(str).values,texttemplate='%{text}',hoverongaps=False)); fig.update_layout(title='Matriz de p-valores Games-Howell',height=430); chart(fig)
+                # Escala contínua para visualização dos p-valores.
+                # A decisão de significância permanece nos resultados
+                # estatísticos previamente calculados.
+                fig = go.Figure(
+                    go.Heatmap(
+                        z=mat.values,
+                        x=grupos,
+                        y=grupos,
+                        zmin=0,
+                        zmax=1,
+                        colorscale='Viridis',
+                        colorbar=dict(title='p GH'),
+                        text=mat.round(4).fillna('').astype(str).values,
+                        texttemplate='%{text}',
+                        hoverongaps=False
+                    )
+                )
+
+                fig.update_layout(
+                    title='Matriz de p-valores Games-Howell',
+                    height=430
+                )
+
+                chart(fig)
                 if not df.omnibus_significativo.all(): st.warning('Teste global não significativo após Holm: comparações por pares são exploratórias.')
         else:
             st.caption('Medidas repetidas dos mesmos estudantes com três notas válidas. Holm aplicado à família global de testes Friedman. W de Kendall: magnitude do efeito.')
@@ -112,9 +135,16 @@ try:
         st.subheader('Qualidade e quarentena')
         st.caption('Visão de todo o ano selecionado; não aplica filtros de série, disciplina ou trimestre.')
         df=read('select * from main.qualidade where ano=? order by trimestre,status',[int(year)])
-        a,b,c=st.columns(3)
-        totais=read("select sum(registros) total, sum(case when status='VALIDO' then registros else 0 end) validos, sum(case when status='NAO_AVALIADO' then registros else 0 end) ausentes from main.qualidade where ano=?",[int(year)]).iloc[0]
-        a.metric('Registros recebidos',int(totais.total)); b.metric('Válidos',int(totais.validos)); c.metric('Não avaliados',int(totais.ausentes))
+        a,b,c,d=st.columns(4)
+        totais = read(
+            "select total, validos, ausentes, quarentena "
+            "from main.qualidade_anual where ano=?",
+            [int(year)]
+        ).iloc[0]
+        a.metric('Registros recebidos', int(totais.total))
+        b.metric('Válidos', int(totais.validos))
+        c.metric('Não avaliados', int(totais.ausentes))
+        d.metric('Quarentena', int(totais.quarentena))
         chart(px.bar(df,x='trimestre',y='registros',color='status',barmode='stack',title='Composição dos registros'))
         chart(px.bar(df[df.status!='VALIDO'],x='trimestre',y='registros',color='status',barmode='group',title='Detalhamento das ocorrências (sem válidos)'))
         table(df)

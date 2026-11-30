@@ -1,6 +1,12 @@
+
 version: 2
+
 models:
+
   - name: stg_turmas
+    description: >
+      Cadastro padronizado de turmas e ofertas formativas.
+      Grão: uma linha por identificador de turma.
     columns:
       - name: id_turma
         tests: [not_null, unique]
@@ -10,11 +16,26 @@ models:
           - accepted_values:
               values: [1, 2, 3]
               quote: false
+
   - name: stg_disciplinas
+    description: >
+      Cadastro padronizado das disciplinas e áreas de conhecimento.
+      Grão: uma linha por identificador de disciplina.
     columns:
       - name: id_disciplina
         tests: [not_null, unique]
+
+  - name: notas_classificadas
+    description: >
+      Classificação dos registros brutos conforme as regras
+      de qualidade e governança documentadas no DECISOES.md.
+      Preserva a proveniência e os motivos de rejeição.
+      Grão: uma linha por registro bruto recebido.
+
   - name: stg_notas
+    description: >
+      Registros tratados, classificados como válidos ou não avaliados.
+      Grão: estudante, disciplina, ano e trimestre.
     columns:
       - name: chave_nota
         tests: [not_null, unique]
@@ -41,7 +62,62 @@ models:
         tests:
           - accepted_values:
               values: ['VALIDO', 'NAO_AVALIADO']
+
+  - name: quarentena
+    description: >
+      Registros excluídos da base tratada, preservados
+      para auditoria, rastreabilidade e investigação.
+      Grão: uma linha por registro rejeitado.
+
   - name: indicadores
+    description: >
+      Camada de consumo principal do EduData.
+      Disponibiliza indicadores de desempenho acadêmico,
+      incluindo a métrica derivada de percentual de
+      estudantes abaixo da referência pedagógica.
+      Grão: ano, trimestre, série, oferta e disciplina.
     columns:
       - name: chave_indicador
         tests: [not_null, unique]
+
+  - name: evolucao
+    description: >
+      Consolidação longitudinal das notas dos estudantes,
+      preservando avaliações ausentes como valores nulos.
+      Grão: estudante, disciplina e ano, considerando
+      a estabilidade da série e da oferta formativa.
+
+  - name: qualidade
+    description: >
+      Quantidade de registros recebidos por classificação,
+      incluindo registros válidos, ausentes e em quarentena.
+      Grão: ano, trimestre e status de tratamento.
+
+  - name: qualidade_anual
+    description: >
+      Indicadores anuais de qualidade previamente calculados
+      na camada Gold para consumo direto pelo dashboard.
+      Grão: uma linha por ano.
+    columns:
+      - name: ano
+        description: >
+          Ano associado aos registros recebidos.
+          Períodos inválidos também são preservados
+          para fins de monitoramento da qualidade.
+        tests: [unique]
+
+      - name: total
+        description: Total de registros recebidos e classificados.
+        tests: [not_null]
+
+      - name: validos
+        description: Total de registros classificados como VALIDO.
+        tests: [not_null]
+
+      - name: ausentes
+        description: Total de registros classificados como NAO_AVALIADO.
+        tests: [not_null]
+
+      - name: quarentena
+        description: Total de registros excluídos da base tratada.
+        tests: [not_null]

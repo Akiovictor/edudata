@@ -2,7 +2,7 @@
 
 ## 1. Apresentação
 
-O EduData é um projeto de Engenharia e Governança de Dados aplicado à análise do desempenho acadêmico no Ensino Médio, desenvolvido para a disciplina de Gestão e Governança de Dados da Residência em Engenharia de Software Inteligente da UFMS.
+O EduData é um projeto de Engenharia e Governança de Dados aplicado à análise do desempenho acadêmico no Ensino Médio, desenvolvido como novo trabalho individual para a disciplina de Gestão e Governança de Dados da Residência em Engenharia de Software Inteligente da UFMS.
 
 O projeto foi inspirado na pesquisa desenvolvida no IFPR, intitulada "Cultura digital e desempenho acadêmico no Ensino Médio: uma análise comparativa entre diferentes ofertas formativas".
 
@@ -21,7 +21,7 @@ Quais ofertas formativas e disciplinas, dentro de cada série e trimestre, apres
 - Quais disciplinas apresentam maior necessidade de acompanhamento pedagógico?
 - Qual é o impacto dos problemas de qualidade dos dados sobre o processamento das informações?
 
-O percentual de estudantes com notas abaixo da referência constitui uma métrica derivada, inexistente nos arquivos originais.
+O percentual de estudantes com notas abaixo da referência constitui uma métrica derivada, inexistente nos arquivos originais: 100 × quantidade de notas inferiores a 6,0 / quantidade de estudantes avaliados. Ausências não integram o denominador; grupos sem avaliações recebem percentual nulo. O cálculo é realizado na Gold.
 
 ## 3. Tecnologias utilizadas
 
@@ -54,7 +54,7 @@ FONTES → INGESTÃO → BRONZE → SILVER → GOLD → RESPOSTA
 | Ingestão | Captura e persistência dos dados sem regras de negócio |
 | Bronze | Preservação dos dados brutos e histórico Delta Lake |
 | Silver | Limpeza, tipagem, padronização e classificação |
-| Gold | Indicadores acadêmicos previamente calculados |
+| Gold | Indicadores acadêmicos, evolução e qualidade trimestral e anual previamente calculados |
 | Consumo | Consultas SQL e dashboard interativo |
 
 As análises estatísticas complementares são executadas em Python após o tratamento dos dados, com os resultados persistidos no DuckDB.
@@ -117,13 +117,16 @@ Esses defeitos permitem demonstrar a importância das regras de tratamento e dos
 - tests: testes SQL personalizados.
 - consultas: consultas analíticas.
 - app.py: primeira versão do dashboard.
-- app_v2.py: segunda versão do dashboard.
+- app_v2.py: versão principal do dashboard.
+- models/gold/qualidade_anual.sql: totalizadores anuais de qualidade.
+- tests/conciliacao_qualidade_anual.sql: teste de consistência dos totalizadores.
 - dbt_project.yml: configuração do projeto dbt.
 - profiles.yml: configuração de conexão.
 - requirements.txt: dependências diretas.
 - requirements-lock.txt: registro do ambiente validado.
 - DECISOES.md: decisões técnicas e de governança.
 - README.md: documentação geral.
+- VALIDACAO.md: evidências e histórico de validação.
 
 ## 7. Instalação e execução
 
@@ -189,7 +192,7 @@ Esse comando lê as fontes originais, preserva os dados brutos, constrói as tab
 dbt build --profiles-dir .
 ```
 
-Esse comando constrói os modelos SQL das camadas Silver e Gold e executa os testes automatizados de qualidade.
+Esse comando constrói os nove modelos SQL (cinco Silver e quatro Gold) e executa os 25 testes automatizados de qualidade.
 
 ### Etapa 6 — Executar as análises estatísticas
 
@@ -269,17 +272,18 @@ O banco DuckDB é reconstruível e não precisa ser versionado no Git.
 
 ## 9. Qualidade dos dados
 
-O projeto utiliza 19 testes automatizados de qualidade, sendo 17 testes genéricos declarados no schema.yml e dois testes SQL personalizados.
+O projeto utiliza 25 testes automatizados de qualidade, sendo 22 testes genéricos declarados no schema.yml e três testes SQL personalizados.
 
 | Tipo de teste | Quantidade |
 |---|---:|
-| not_null | 8 |
-| unique | 4 |
+| not_null | 12 |
+| unique | 5 |
 | accepted_values | 3 |
 | relationships | 2 |
 | Limites das notas | 1 |
 | Conciliação dos registros | 1 |
-| Total | 19 |
+| Conciliação da qualidade anual | 1 |
+| Total | 25 |
 
 Os testes verificam a integridade dos identificadores, duplicidades, valores permitidos, integridade referencial e limites das notas.
 
@@ -287,15 +291,26 @@ O teste de conciliação verifica se todos os registros brutos possuem um destin
 
 Os registros inválidos são encaminhados para quarentena, preservando informações de origem para auditoria.
 
+O modelo `qualidade_anual` agrega a tabela `qualidade` por ano e disponibiliza os totais para o dashboard, sem recalculá-los na interface. O teste `conciliacao_qualidade_anual` verifica a igualdade entre o total e a soma das três categorias, além da ausência de valores negativos ou nulos.
+
+| Classificação anual (2026) | Registros |
+|---|---:|
+| Válidos | 6.465 |
+| Não avaliados | 69 |
+| Quarentena | 24 |
+| Total | 6.558 |
+
+A conciliação interna dos totais não substitui o teste de conciliação com a Bronze. O painel filtra o ano selecionado; períodos inválidos ou nulos permanecem na base de qualidade, mas podem não aparecer nesse recorte.
+
 ## 10. Resultados da validação local
 
-O pipeline foi executado com sucesso no ambiente Windows.
+O pipeline foi executado com sucesso no ambiente Windows. Em 30/11/2026, os modelos revisados foram reconstruídos sobre a Bronze existente, com 25 testes aprovados e 3,05 segundos de execução dos modelos e testes. A nova versão ainda será validada em clone independente após publicação.
 
 | Indicador | Resultado |
 |---|---:|
-| Modelos SQL executados | 8 |
-| Testes de qualidade aprovados | 19 |
-| Total de etapas aprovadas | 27 |
+| Modelos SQL executados | 9 |
+| Testes de qualidade aprovados | 25 |
+| Total de etapas aprovadas | 34 |
 | Erros no dbt build | 0 |
 | Avisos no resumo do dbt build | 0 |
 | Etapas ignoradas | 0 |
@@ -305,10 +320,10 @@ Resultado do comando dbt build:
 
 ```
 Completed successfully
-PASS=27 WARN=0 ERROR=0 SKIP=0 TOTAL=27
+PASS=34 WARN=0 ERROR=0 SKIP=0 TOTAL=34
 ```
 
-A documentação do dbt foi gerada, e a DAG foi visualizada no navegador.
+A documentação atualizada do dbt foi gerada, e a DAG foi visualizada no navegador, incluindo `qualidade_anual` e `conciliacao_qualidade_anual`. O dbt emite aviso de descontinuação da versão 1.9.11, apesar de WARN=0 no resumo da execução. As dependências foram mantidas para preservar o ambiente validado.
 
 O Time Travel foi executado com sucesso, permitindo recuperar os dados das versões 1 e 2 da tabela de notas.
 
@@ -381,13 +396,13 @@ As funcionalidades incluem:
 - Gráficos de evolução trimestral.
 - Resultados dos testes estatísticos.
 - Intervalos de confiança.
-- Matriz de p-valores.
+- Matriz de p-valores com escala contínua Viridis, sem classificação adicional por limiar de significância.
 - Gráficos de tamanho de efeito.
-- Consulta aos registros em quarentena.
+- Consulta aos registros em quarentena e totalizadores anuais provenientes da Gold.
 - Histórico de versões Delta Lake.
 - Exportação de tabelas e gráficos.
 
-As regras de tratamento e os principais indicadores são calculados previamente nas etapas de processamento. A interface utiliza os dados tratados e os resultados persistidos para consulta e apresentação.
+As regras de tratamento e os principais indicadores são calculados previamente nas etapas de processamento. A interface utiliza os dados tratados e os resultados persistidos para consulta e apresentação. Boxplots e contagens técnicas do Time Travel são visualizações complementares, não a resposta gerencial. A referência de 6,0 no gráfico é uma anotação visual fixa. As páginas Qualidade dos dados e Games-Howell foram revalidadas visualmente após as alterações; a inspeção das oito páginas ocorreu na versão anterior em clone independente.
 
 ## 14. Atendimento aos requisitos da atividade
 
@@ -398,7 +413,7 @@ As regras de tratamento e os principais indicadores são calculados previamente 
 | 3. Preservação do bruto | Arquivos originais e Delta Lake |
 | 4. Transformação | Modelos SQL do dbt |
 | 5. Camada de consumo | Indicadores Gold |
-| 6. Testes | 19 testes automatizados |
+| 6. Testes | 25 testes automatizados (22 genéricos e 3 personalizados) |
 | 7. Linhagem | dbt Docs e DAG |
 | 8. Resposta | Consulta SQL à camada Gold |
 | 9. Versionamento | Três versões Delta Lake e Time Travel |
@@ -406,6 +421,8 @@ As regras de tratamento e os principais indicadores são calculados previamente 
 Os nove requisitos tiveram sua execução demonstrada no ambiente local.
 
 ## 15. Roteiro de apresentação
+
+Roteiro de referência de 20 minutos previsto no enunciado original. O formato e o prazo da nova avaliação individual devem ser confirmados com a docente. A demonstração deve usar um ambiente separado, com fontes preservadas e camadas derivadas inicialmente vazias.
 
 ### 0–4 minutos — Pergunta de negócio e fontes
 
@@ -445,15 +462,13 @@ Os arquivos originais e o histórico Delta Lake devem integrar o repositório Gi
 
 O ambiente virtual, o banco DuckDB, os logs e os arquivos temporários são reconstruíveis e não precisam integrar o repositório.
 
-A validação em clone limpo deverá reproduzir a execução da ingestão e dos modelos dbt sem ajustes manuais nos dados ou no código.
+A versão publicada no commit `2b647a4` foi reproduzida em clone independente no Windows, sem ajustes manuais nos dados ou no código. A revisão atual deve repetir esse procedimento após publicação.
 
 ## 17. Validações pendentes
 
-Embora o pipeline completo tenha sido executado no ambiente local, permanecem as seguintes verificações:
-
-- Reprodução integral em um clone limpo do repositório.
-- Validação matemática independente das implementações estatísticas.
-- Verificação de compatibilidade com outros ambientes computacionais.
+- Repetir a reconstrução integral em clone independente da nova versão com nove modelos e 25 testes.
+- Repetir a auditoria estatística e a inspeção funcional da versão publicada.
+- Verificar compatibilidade com outros ambientes computacionais, ainda não demonstrada.
 
 ## 18. Limitações e ética
 
@@ -471,22 +486,24 @@ Uma eventual utilização com dados reais dependerá de autorização institucio
 
 Para informações adicionais sobre as decisões técnicas e metodológicas, consultar o arquivo DECISOES.md.
 
-## Validação técnica e auditoria estatística
+## 19. Validação técnica e auditoria estatística
 
-O EduData 2.0 foi validado em um clone limpo do repositório, utilizando um ambiente virtual independente, sem alterações manuais nos códigos-fonte ou arquivos de configuração.
+A versão anterior (commit `2b647a4`) foi validada em clone limpo com oito modelos e 19 testes. A revisão atual, com nove modelos e 25 testes, foi validada no ambiente original em 30/11/2026. Os resultados abaixo correspondem à revisão atual; sua reprodução em clone independente permanece pendente.
 
 ### Resultados da validação
 
 | Indicador | Resultado |
 |---|---:|
-| Modelos dbt construídos | 8 |
-| Testes automatizados de qualidade aprovados | 19 |
-| Operações dbt bem-sucedidas | 27/27 |
+| Modelos dbt construídos | 9 |
+| Testes automatizados de qualidade aprovados | 25 |
+| Operações dbt bem-sucedidas | 34/34 |
 | Versões Delta Lake | 3 |
 | Análises estatísticas | 616 |
 | Verificações adicionais da correção de Holm | 154 |
 | Total de verificações numéricas aprovadas | 770/770 |
 | Taxa de aprovação da auditoria numérica | 100% |
+
+Na revisão atual, a auditoria aprovou 770/770 verificações com tolerância relativa de 1e-9 e absoluta de 1e-12. O maior erro absoluto observado foi de aproximadamente 6,13e-14 (Friedman).
 
 ### Executar a auditoria estatística
 
