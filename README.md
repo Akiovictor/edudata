@@ -470,3 +470,44 @@ A existência de uma única turma por oferta e série não permite separar o efe
 Uma eventual utilização com dados reais dependerá de autorização institucional, proteção das informações, validação das regras pedagógicas e revisão das limitações metodológicas.
 
 Para informações adicionais sobre as decisões técnicas e metodológicas, consultar o arquivo DECISOES.md.
+
+## Validação técnica e auditoria estatística
+
+O EduData 2.0 foi validado em um clone limpo do repositório, utilizando um ambiente virtual independente, sem alterações manuais nos códigos-fonte ou arquivos de configuração.
+
+### Resultados da validação
+
+| Indicador | Resultado |
+|---|---:|
+| Modelos dbt construídos | 8 |
+| Testes automatizados de qualidade aprovados | 19 |
+| Operações dbt bem-sucedidas | 27/27 |
+| Versões Delta Lake | 3 |
+| Análises estatísticas | 616 |
+| Verificações adicionais da correção de Holm | 154 |
+| Total de verificações numéricas aprovadas | 770/770 |
+| Taxa de aprovação da auditoria numérica | 100% |
+
+### Executar a auditoria estatística
+
+Após a reconstrução do pipeline, a execução do dbt e a geração das tabelas estatísticas, execute:
+
+`python -m src.validar_estatistica`
+
+O script realiza comparações com implementações estatísticas de referência e formulações matemáticas alternativas, contemplando:
+
+- ANOVA de Welch;
+- Games-Howell;
+- Intervalos de confiança;
+- Teste de Friedman;
+- Coeficiente W de Kendall;
+- Correção de Holm.
+
+A auditoria utiliza o banco de dados em modo somente leitura e retorna código de saída diferente de zero em caso de reprovação.
+
+### Documentação complementar
+
+- [DECISOES.md](DECISOES.md): decisões arquiteturais, técnicas e metodológicas.
+- [VALIDACAO.md](VALIDACAO.md): evidências de reprodutibilidade, qualidade dos dados, auditoria estatística e limitações.
+
+A equivalência numérica foi demonstrada para o conjunto de dados sintéticos utilizado, não constituindo validação empírica ou comprovação de relações causais.
