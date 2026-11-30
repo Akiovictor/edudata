@@ -200,7 +200,7 @@ O arquivo `models/schema.yml` contém os 22 testes genéricos. Os arquivos `test
 
 Resultado do `dbt build` da versão atual: `PASS=34 WARN=0 ERROR=0 SKIP=0 TOTAL=34`. O catálogo dbt foi regenerado e a DAG atualizada foi inspecionada visualmente.
 
-A reprodução desta revisão em clone independente ainda deverá ser confirmada após sua publicação.
+A reconstrução independente desta revisão foi confirmada no commit `7668ea5`, com nove modelos, 25 testes e 34 operações aprovadas, sem erros ou etapas ignoradas. O catálogo foi gerado no novo clone; sua inspeção visual e a do dashboard ainda não foram confirmadas nesse ambiente.
 
 Esses testes verificam condições de qualidade definidas no projeto, mas não garantem, isoladamente, a exatidão de todas as informações.
 
@@ -228,7 +228,7 @@ A correção de Holm é aplicada separadamente ao conjunto de testes globais de 
 
 Os resultados estatísticos são persistidos em tabelas próprias, permitindo que a interface de visualização consulte os resultados previamente calculados.
 
-A auditoria automatizada (`python -m src.validar_estatistica`) foi executada com sucesso no ambiente original e no clone da versão anterior publicada no GitHub. Após as alterações atuais, foi novamente aprovada no ambiente original em 30/11/2026: 63 verificações de Welch, 462 de Games-Howell, 91 de Friedman e W de Kendall e 154 ajustes de Holm, totalizando 770 verificações aprovadas. Os resultados demonstram equivalência numérica para os casos avaliados, não validade científica irrestrita. Os detalhes estão em [VALIDACAO.md](VALIDACAO.md).
+A auditoria automatizada (`python -m src.validar_estatistica`) foi executada com sucesso no ambiente original e no clone da versão anterior publicada no GitHub. Após as alterações atuais, foi novamente aprovada no ambiente original em 30/11/2026 e no clone independente do commit `7668ea5`: 63 verificações de Welch, 462 de Games-Howell, 91 de Friedman e W de Kendall e 154 ajustes de Holm, totalizando 770 verificações aprovadas. Os resultados demonstram equivalência numérica para os casos avaliados, não validade científica irrestrita. Os detalhes estão em [VALIDACAO.md](VALIDACAO.md).
 
 O p-valor de Friedman utiliza uma aproximação qui-quadrado e deve ser interpretado com cautela, especialmente com apenas três medidas repetidas. A análise de casos completos pode introduzir viés em aplicações reais quando a ausência de notas não é aleatória.
 

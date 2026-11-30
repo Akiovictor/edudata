@@ -304,7 +304,7 @@ A conciliação interna dos totais não substitui o teste de conciliação com a
 
 ## 10. Resultados da validação local
 
-O pipeline foi executado com sucesso no ambiente Windows. Em 30/11/2026, os modelos revisados foram reconstruídos sobre a Bronze existente, com 25 testes aprovados e 3,05 segundos de execução dos modelos e testes. A nova versão ainda será validada em clone independente após publicação.
+O pipeline foi executado com sucesso no ambiente Windows. Em 30/11/2026, os modelos revisados foram reconstruídos sobre a Bronze existente, com 25 testes aprovados e 3,05 segundos de execução dos modelos e testes. A versão publicada no commit `7668ea5` foi posteriormente reconstruída em clone independente, com nove modelos, 25 testes aprovados e 9,95 segundos de execução dos modelos e testes.
 
 | Indicador | Resultado |
 |---|---:|
@@ -418,7 +418,7 @@ As regras de tratamento e os principais indicadores são calculados previamente 
 | 8. Resposta | Consulta SQL à camada Gold |
 | 9. Versionamento | Três versões Delta Lake e Time Travel |
 
-Os nove requisitos tiveram sua execução demonstrada no ambiente local.
+Os nove requisitos tiveram sua execução demonstrada no ambiente local. A reconstrução do pipeline, o dbt build, o Time Travel, a consulta gerencial, a auditoria estatística e a geração do catálogo foram também reproduzidos no clone do commit `7668ea5`. A inspeção visual da DAG e do dashboard nesse clone ainda não foi confirmada.
 
 ## 15. Roteiro de apresentação
 
@@ -462,12 +462,12 @@ Os arquivos originais e o histórico Delta Lake devem integrar o repositório Gi
 
 O ambiente virtual, o banco DuckDB, os logs e os arquivos temporários são reconstruíveis e não precisam integrar o repositório.
 
-A versão publicada no commit `2b647a4` foi reproduzida em clone independente no Windows, sem ajustes manuais nos dados ou no código. A revisão atual deve repetir esse procedimento após publicação.
+A versão publicada no commit `2b647a4` foi reproduzida em clone independente no Windows, sem ajustes manuais nos dados ou no código. O procedimento foi repetido com sucesso no commit `7668ea5`, em novo ambiente virtual, com `python -m src.pipeline` e `dbt build --profiles-dir .`, sem ajustes manuais nos códigos ou arquivos de configuração.
 
-## 17. Validações pendentes
+## 17. Verificações complementares pendentes
 
-- Repetir a reconstrução integral em clone independente da nova versão com nove modelos e 25 testes.
-- Repetir a auditoria estatística e a inspeção funcional da versão publicada.
+- Registrar o retorno de `python -m pip check` no clone do commit `7668ea5`.
+- Confirmar visualmente a DAG e o dashboard nesse novo clone; o catálogo dbt já foi gerado e as páginas alteradas foram inspecionadas no ambiente original.
 - Verificar compatibilidade com outros ambientes computacionais, ainda não demonstrada.
 
 ## 18. Limitações e ética
@@ -488,7 +488,7 @@ Para informações adicionais sobre as decisões técnicas e metodológicas, con
 
 ## 19. Validação técnica e auditoria estatística
 
-A versão anterior (commit `2b647a4`) foi validada em clone limpo com oito modelos e 19 testes. A revisão atual, com nove modelos e 25 testes, foi validada no ambiente original em 30/11/2026. Os resultados abaixo correspondem à revisão atual; sua reprodução em clone independente permanece pendente.
+A versão anterior (commit `2b647a4`) foi validada em clone limpo com oito modelos e 19 testes. A revisão atual, com nove modelos e 25 testes, foi validada no ambiente original em 30/11/2026. Os resultados abaixo correspondem à revisão atual, reproduzida também em clone independente do commit `7668ea5`.
 
 ### Resultados da validação
 
@@ -503,7 +503,7 @@ A versão anterior (commit `2b647a4`) foi validada em clone limpo com oito model
 | Total de verificações numéricas aprovadas | 770/770 |
 | Taxa de aprovação da auditoria numérica | 100% |
 
-Na revisão atual, a auditoria aprovou 770/770 verificações com tolerância relativa de 1e-9 e absoluta de 1e-12. O maior erro absoluto observado foi de aproximadamente 6,13e-14 (Friedman).
+Na revisão atual, tanto no ambiente original quanto no novo clone, a auditoria aprovou 770/770 verificações com tolerância relativa de 1e-9 e absoluta de 1e-12. O maior erro absoluto observado foi de aproximadamente 6,13e-14 (Friedman).
 
 ### Executar a auditoria estatística
 

@@ -28,7 +28,7 @@ O objetivo é demonstrar que o projeto pode ser reproduzido por terceiros a part
 Este documento distingue duas etapas de validação:
 
 - **Versão publicada anterior:** commit inicial `302d78c` e atualização `2b647a4`. O pipeline com oito modelos e 19 testes foi reproduzido em clone independente; a auditoria automatizada foi confirmada após a atualização do clone.
-- **Versão revisada em 30/11/2026:** nove modelos e 25 testes, com documentação ampliada e ajustes no dashboard. Validada no projeto original; publicação e nova reconstrução em clone independente ainda pendentes na data deste registro.
+- **Versão revisada em 30/11/2026:** nove modelos e 25 testes, com documentação ampliada e ajustes no dashboard. Validada no projeto original e reconstruída em clone independente do commit publicado `7668ea5`, com evidências registradas na seção 10.7.
 
 As seções 3 a 8 preservam as evidências históricas da versão anterior, salvo quando indicado expressamente. A seção 10 registra a execução da versão revisada.
 
@@ -776,21 +776,80 @@ O comando `python -m streamlit run app_v2.py` foi executado no projeto original.
 
 O comando `dbt docs generate` reconheceu nove modelos, 25 testes e três fontes e gerou `target/catalog.json`. A DAG foi aberta por `dbt docs serve` e conferida visualmente, incluindo a dependência `notas_classificadas → qualidade → qualidade_anual` e o teste de conciliação anual. As tabelas estatísticas e o dashboard são externos à DAG do dbt.
 
-### 10.7. Validações ainda pendentes
+### 10.7. Reconstrução independente da versão publicada
 
-A versão revisada foi testada no projeto original, utilizando a Bronze já existente. Não se repetiu a ingestão nesta etapa, pois suas fontes e seu código não foram alterados. O histórico Delta de três versões foi validado anteriormente no clone.
+A versão revisada foi inicialmente testada no projeto original, utilizando a Bronze já existente. Posteriormente, o commit `7668ea5` foi publicado e clonado em `C:\Projetos\edudata_apresentacao`, com ambiente virtual próprio e instalação das dez dependências diretas a partir de `requirements.txt`. Não foram necessários ajustes manuais nos códigos ou arquivos de configuração para executar o pipeline.
 
-Após a publicação, deverá ser feita uma nova reconstrução em clone independente com `python -m src.pipeline` e `dbt build --profiles-dir .`, seguida da consulta gerencial, regeneração e auditoria estatística, Time Travel e verificação do dashboard. O resultado dessa etapa deverá ser registrado com o identificador do commit efetivamente validado.
+| Procedimento | Evidência no novo clone |
+|---|---|
+| Identificação do commit | `7668ea5` (HEAD, main, origin/main) |
+| Instalação das dependências | Concluída com sucesso |
+| Time Travel antes da reconstrução | Versões 1 e 2 consultadas |
+| `python -m src.pipeline` | Bronze reconstruída; três versões de notas |
+| `dbt build --profiles-dir .` | 9 modelos, 25 testes, 34 operações aprovadas |
+| Time Travel após reconstrução | Mesmas contagens por trimestre |
+| `python -m src.resposta` | 70,833333%; Física, 3ª série, Regular — Ciências Humanas, 1º trimestre |
+| `python -m src.estatistica` | 63 Welch, 462 Games-Howell, 91 Friedman |
+| `python -m src.validar_estatistica` | 770/770 verificações aprovadas |
+| `dbt docs generate --profiles-dir .` | Catálogo gerado; 9 modelos, 25 testes, 3 fontes e 473 macros |
+
+Resultado do dbt no clone:
+
+```text
+Finished running 9 table models, 25 data tests in 0 hours 0 minutes and 9.95 seconds (9.95s).
+Completed successfully
+Done. PASS=34 WARN=0 ERROR=0 SKIP=0 TOTAL=34
+```
+
+O tempo acima refere-se à execução registrada pelo dbt, não ao tempo total de instalação ou inicialização. Permaneceram os avisos de descontinuação do dbt e do mecanismo PyArrow; eles não impediram as operações.
+
+A mesma consulta histórica retornou, antes e após a reconstrução:
+
+```text
+Versão 1 [('1', 2186), ('2', 2186)]
+Versão 2 [('1', 2186), ('2', 2186), ('3', 2186)]
+```
+
+A consulta gerencial reproduziu 24 estudantes avaliados, 17 abaixo da referência e média de 5,758333. A auditoria numérica reproduziu a cobertura esperada, com tolerância relativa de 1e-9, absoluta de 1e-12 e nível de significância de 0,05.
+
+| Procedimento | Aprovadas | Reprovadas |
+|---|---:|---:|
+| Welch | 63 | 0 |
+| Games-Howell | 462 | 0 |
+| Friedman e W de Kendall | 91 | 0 |
+| Holm — Welch | 63 | 0 |
+| Holm — Friedman | 91 | 0 |
+| **Total** | **770** | **0** |
+
+| Grandeza | Maior erro absoluto no clone |
+|---|---:|
+| Welch — F | 0 |
+| Welch — p | 2.2204460492503131e-16 |
+| Games-Howell — diferença de médias | 0 |
+| Games-Howell — p | 4.4408920985006262e-16 |
+| Games-Howell — IC inferior | 4.4408920985006262e-16 |
+| Games-Howell — IC superior | 4.4408920985006262e-16 |
+| Friedman — qui-quadrado | 6.1284310959308641e-14 |
+| Friedman — p | 2.9087843245179101e-14 |
+| W de Kendall | 1.3322676295501878e-15 |
+| Holm — Welch | 0 |
+| Holm — Friedman | 0 |
+
+Todas as verificações foram aprovadas. Os resultados demonstram reprodutibilidade operacional e equivalência numérica dentro das tolerâncias, não identidade binária dos artefatos nem validade empírica dos dados.
+
+### 10.8. Verificações complementares sem evidência registrada
+
+O retorno de `python -m pip check` e as inspeções visuais da DAG e do dashboard no clone `edudata_apresentacao` não foram apresentados para conferência. Portanto, essas verificações não são declaradas aprovadas nesta etapa. A geração do catálogo e as validações visuais no projeto original permanecem comprovadas, assim como as inspeções no clone anterior. A compatibilidade com outros sistemas operacionais não foi avaliada. O commit identificado acima é o código efetivamente validado; atualizações exclusivamente documentais posteriores não constituem nova execução do pipeline.
 
 ## 11. Síntese das evidências
 
 | Dimensão | Evidência obtida |
 |---|---|
-| Reprodutibilidade | Clone anterior aprovado sem alterações manuais; nova revisão ainda pendente de reprodução |
+| Reprodutibilidade | Clone anterior e clone do commit `7668ea5` aprovados quanto à reconstrução sem ajustes manuais |
 | Engenharia de dados | Reconstrução das camadas Bronze, Silver e Gold |
-| Qualidade dos dados | 19 testes aprovados no clone anterior; 25 na revisão local |
-| Transformações | 8 modelos no clone anterior; 9 na revisão local |
-| Execução do dbt | 27 operações no clone anterior; 34 na revisão local, sem erros |
+| Qualidade dos dados | 19 testes aprovados no clone anterior; 25 na revisão local e no novo clone |
+| Transformações | 8 modelos no clone anterior; 9 na revisão local e no novo clone |
+| Execução do dbt | 27 operações no clone anterior; 34 na revisão local e no novo clone, sem erros |
 | Versionamento | 3 versões Delta Lake |
 | Rastreabilidade | DAG e documentação geradas |
 | Time Travel | Consultas às versões históricas reproduzidas |
@@ -798,7 +857,7 @@ Após a publicação, deverá ser feita uma nova reconstrução em clone indepen
 | Correção de Holm | 154 verificações adicionais aprovadas |
 | Auditoria numérica consolidada | 770 verificações aprovadas |
 | Consulta gerencial | Resultado principal reproduzido |
-| Dashboard | Oito páginas inspecionadas no clone anterior; duas páginas alteradas revalidadas no original |
+| Dashboard | Oito páginas inspecionadas no clone anterior; duas páginas alteradas revalidadas no original; inspeção do novo clone não confirmada |
 | Controle de versão | Repositório público no GitHub |
 
 ## 12. Conclusão
@@ -807,7 +866,7 @@ Os procedimentos de validação realizados demonstraram que o EduData 2.0 possui
 
 A execução do pipeline Python e do dbt em clone limpo permitiu reconstruir as camadas Bronze, Silver e Gold sem necessidade de ajustes manuais nos códigos ou arquivos de configuração.
 
-Na versão anterior foram construídos oito modelos e aprovados 19 testes, totalizando 27 operações bem-sucedidas no clone. Na revisão local de 30/11/2026 foram construídos nove modelos e aprovados 25 testes, totalizando 34 operações. A reprodução independente desta revisão ainda deverá ser registrada após sua publicação.
+Na versão anterior foram construídos oito modelos e aprovados 19 testes, totalizando 27 operações bem-sucedidas no clone. Na revisão local de 30/11/2026 foram construídos nove modelos e aprovados 25 testes, totalizando 34 operações. A mesma reconstrução foi reproduzida no clone do commit `7668ea5`, com 34 operações aprovadas e 9,95 segundos de execução dos modelos e testes.
 
 O histórico Delta Lake foi consultado antes e após a reconstrução do pipeline, demonstrando a capacidade de recuperação de estados históricos dos dados.
 
