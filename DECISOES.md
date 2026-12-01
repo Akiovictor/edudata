@@ -133,17 +133,17 @@ A referência de 6,0 utilizada no projeto constitui um parâmetro demonstrativo 
 
 Optou-se pela preservação dos registros inválidos em uma tabela de quarentena, em vez de sua exclusão definitiva.
 
-| Problema identificado | Tratamento |
-|---|---|
-| Nota fora do intervalo de 0 a 10 | Quarentena |
-| Texto não numérico inválido | Quarentena |
-| Turma desconhecida | Quarentena |
-| Disciplina desconhecida | Quarentena |
-| Duplicatas excedentes | Quarentena |
-| Notas válidas conflitantes | Quarentena, sem escolha arbitrária |
-| Turmas conflitantes | Quarentena |
-| Ausência de nota | Classificação NAO_AVALIADO |
-| Ausência superada por nota válida | Registro excedente encaminhado à quarentena |
+| Problema identificado | Exemplo | Tratamento |
+|---|---|---|
+| Nota fora do intervalo de 0 a 10 | 12 ou -1 | Quarentena |
+| Texto não numérico inválido | sete | Quarentena |
+| Turma desconhecida | T99 | Quarentena |
+| Disciplina desconhecida | D99 | Quarentena |
+| Separador decimal inconsistente | 7,5 | Padronização |
+| Identificador não padronizado | t11 com espaços | Padronização |
+| Duplicatas excedentes | 5.1 e 5.1 | Manter um registro e quarentenar o excedente |
+| Notas válidas conflitantes | 5.3 e 0.0 | Quarentena de ambos os registros |
+| Ausência de nota | Campo vazio | Classificação NAO_AVALIADO |
 
 Quando existem duplicatas exatas após a normalização, mantém-se a primeira ocorrência e registram-se as ocorrências excedentes na quarentena.
 
